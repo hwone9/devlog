@@ -42,8 +42,8 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           {categories.map((category) => {
             return (
               <NavLink
-                key={category.name}
-                to={`/category/${encodeURIComponent(category.name)}`}
+                key={category.id}
+                to={`/category/${encodeURIComponent(category.id)}`}
                 onClick={onClose}
                 className={({ isActive }) =>
                   `nav-item ${isActive ? "active" : ""}`
