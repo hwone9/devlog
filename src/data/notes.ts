@@ -202,4 +202,59 @@ export interface Category {
     
   `,
   },
+
+  {
+    id: "grid-template-columns",
+    title: "[CSS] grid-template-columns",
+    description: "grid-template-columns",
+    categoryId: "html-css",
+    tags: ["CSS", "grid-template-columns"],
+    date: "2026-12-07",
+    content: `
+## grid-template-columns ?
+: CSS grid 레이아웃에서 열(세로줄)의 개수와 각 열의 너비를 지정하는 속성.  
+부모 요소에 display:grid 를 선언한 뒤 함께 사용
+\`\`\`
+.container {
+  display: grid;
+  /* 고정 크기(px)로 3열 만들기 */
+  grid-template-columns: 200px 200px 200px;
+}
+\`\`\`
+
+## 자주 쓰는 단위와 함수
+- fr : 비율 분배
+\`\`\`
+/* 1 : 2 : 1 비율의 3열 */
+grid-template-columns: 1fr 2fr 1fr;
+\`\`\`
+
+
+- repeat() : 같은 패턴을 반복할 때
+\`\`\`
+/* 1fr 열을 4번 반복 (= 1fr 1fr 1fr 1fr) */
+grid-template-columns: repeat(4, 1fr);
+\`\`\`
+-> 그리드 자식 요소에 grid-column: span 2;를 지정하면 두 칸을 차지하게 됨
+
+
+- minmax(최소, 최대): 열 크기의 하한선과 상한선을 정함
+\`\`\`
+/* 최소 150px, 최대 1fr */
+grid-template-columns: repeat(3, minmax(150px, 1fr));
+\`\`\`
+
+
+- auto-fill / auto-fit: 컨테이너 너비에 맞춰 열 개수를 자동으로 조절
+\`\`\`
+/* 최소 200px짜리 열을 공간이 되는 만큼 채움 */
+grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+\`\`\`
+
+
+## ETC
+열 사이 간격은 column-gap 이나 gap 속성으로 함께 지정하는 경우가 많음
+
+  `,
+  },
 ];
