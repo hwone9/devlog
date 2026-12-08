@@ -411,7 +411,7 @@ export default function App() {
     id: "css-clamp",
     title: "css clamp",
     description: "css clamp",
-    categoryId: "html&css",
+    categoryId: "html-css",
     tags: ["css", "clamp"],
     date: "2026-12-08",
     content: `
