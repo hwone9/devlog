@@ -257,4 +257,200 @@ grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 
   `,
   },
+
+  {
+    id: "react-check-validate",
+    title: "react 폼 유효성 검사",
+    description: "react 폼 유효성 검사와 접근성 처리",
+    categoryId: "react",
+    tags: ["html", "react", "validate", "form-check"],
+    date: "2026-12-07",
+    content: `
+# React 폼 유효성 검사와 접근성 처리
+로그인 폼의 유효성 검사는 입력값이 조건을 만족하는지 확인하는 것뿐 아니라, 오류를 사용자에게 알리고 보조 기술에도 전달하는 과정입니다. 
+이 글에서는 React의 useState로 오류를 관리하고, ARIA 속성으로 오류 메시지를 입력란과 연결하는 방법을 정리합니다.
+
+## 1. 입력값과 오류 상태 관리
+useState는 컴포넌트의 상태를 관리하는 React 훅입니다. 
+각 입력값과 오류 메시지를 상태로 보관하면, 입력이나 검증 결과가 바뀔 때 화면도 다시 렌더링됩니다.
+\`\`\`
+type LoginErrors = {
+  email?: string;
+  password?: string;
+};
+
+const [email, setEmail] = useState("");
+const [password, setPassword] = useState("");
+const [errors, setErrors] = useState<LoginErrors>({});
+\`\`\`
+: setEmail, setPassword, setErrors는 useState가 반환하는 상태 변경 함수입니다.
+
+## 2. 유효성 검사 함수 만들기
+이메일 입력 여부와 기본 형식을 검사하고, 비밀번호 입력 여부를 확인합니다.
+
+\`\`\`
+const validate = (): boolean => {
+  const nextErrors: LoginErrors = {};
+  const normalizedEmail = email.trim();
+
+  if (!normalizedEmail) {
+    nextErrors.email = "Please enter your email address.";
+  } else if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail)) {
+    nextErrors.email = "Please enter a valid email address.";
+  }
+
+  if (!password) {
+    nextErrors.password = "Please enter your password.";
+  }
+
+  setErrors(nextErrors);
+  return Object.keys(nextErrors).length === 0;
+};
+\`\`\`
+검사 결과를 nextErrors에 먼저 담고, 그 객체가 비었는지 확인해 유효성 검사 결과를 반환합니다.  
+setErrors를 호출한 직후에는 기존 errors 상태가 즉시 바뀌지 않을 수 있으므로, 결과 판단은 nextErrors로 하는 것이 안전합니다.  
+최소 길이나 복잡도 조건은 실제 서비스의 비밀번호 정책에 맞춰 추가해야 합니다.
+
+## 3. 오류를 입력란과 연결하기
+aria-invalid와 aria-describedby는 웹 표준 ARIA 속성입니다.  
+JSX에서 HTML 속성처럼 사용할 수 있습니다.
+\`\`\`
+<input
+  id="email"
+  type="email"
+  aria-invalid={Boolean(errors.email)}
+  aria-describedby={errors.email ? "email-error" : undefined}
+/>
+
+{errors.email && (
+  <p id="email-error" role="alert">
+    {errors.email}
+  </p>
+)}
+\`\`\`
+- aria-invalid : 입력값이 유효하지 않은 상태인지 보조 기술에 전달
+- aria-describedby : 입력란을 설명하는 요소의 id를 가리켜 입력란과 오류 메시지를 연결
+- role="alert" : 오류가 표시될 때 보조 기술이 이를 알리는 데 도움을 줌
+
+## 4. 제출을 검사하고 오류를 갱신하기
+폼 제출 시 기본 동작을 막고, 검증에 통과한 경우에만 다음 단계로 진행합니다.
+
+\`\`\`
+const handleLogin = (event: FormEvent<HTMLFormElement>) => {
+  event.preventDefault();
+
+  if (!validate()) return;
+
+  navigate("/");
+};
+\`\`\`
+
+입력값이 바뀌면 해당 입력란의 오류를 지울 수 있습니다.
+\`\`\`
+onChange={(event) => {
+  setEmail(event.target.value);
+  setErrors((current) => ({ ...current, email: undefined }));
+}}
+\`\`\`
+
+함수형 업데이트를 사용하면 현재 오류 상태를 기준으로 이메일 오류만 지우고, 비밀번호 오류 등 다른 상태는 유지할 수 있습니다.
+
+폼에 noValidate를 지정하면 브라우저의 기본 검증 대신 직접 작성한 검증 로직이 제출 시 실행됩니다.
+
+  `,
+  },
+
+  {
+    id: "react-outlet",
+    title: "react <Outlet/>",
+    description: "react Outlet 사용법",
+    categoryId: "react",
+    tags: ["react", "react router"],
+    date: "2026-12-08",
+    content: `
+# React <Outlet/>
+: 부모 레이아웃 안에서 자식 라우트의 페이지를 보여주는 자리
+
+- AppLayout.tsx 예시
+\`\`\`
+export default function AppLayout() {
+  return (
+    <div className="app-shell">
+      <Sidebar /> {/* 항상 표시 */}
+      <main>
+        <Outlet /> {/* 현재 경로에 해당하는 자식 페이지 */}
+      </main>
+    </div>
+  );
+}
+\`\`\`
+
+- App.tsx 예시 (라우터 설정)
+\`\`\`
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route element={<AppLayout />}>
+        <Route path="/" element={<DashboardPage />} />
+        <Route path="/diaries" element={<DiaryListPage />} />
+      </Route>
+    </Routes>
+  );
+}
+\`\`\`
+
+위와 같은 구조에서는:
+- \`/\` 접속 → \`<DashboardPage />\` 렌더링
+- \`/diaries\` 접속 → \`<DiaryListPage />\` 렌더링
+
+  `,
+  },
+
+  {
+    id: "css-clamp",
+    title: "css clamp",
+    description: "css clamp",
+    categoryId: "html&css",
+    tags: ["css", "clamp"],
+    date: "2026-12-08",
+    content: `
+## clamp(최솟값, 선호값, 최댓값)
+: 화면 크기에 따라 값을 조절하되, 지정한 범위를 넘지 않게 조절
+
+- ex.
+\`\`\`
+font-size: clamp(26px, 3vw, 34px);
+\`\`\`
+- 최소 글자 크기 : 26px
+- 화면 너비의 3% : 3vw - 화면이 넓어질수록 커지는 기준값
+- 최대 글자 크기 : 34px
+: 화면이 좁으면 26px, 넓으면 최대 34pc로 표시되고 그 사이에서는 화면 너비에 맞춰 커짐
+
+  `,
+  },
+
+  {
+    id: "js-array",
+    title: "Array.from()",
+    description: "Array.from()",
+    categoryId: "js",
+    tags: ["js", "array"],
+    date: "2026-12-08",
+    content: `
+\`\`\`
+{Array.from({ length: 7 }, (_, index) => (
+  <i
+    key={index}
+    className={index < streakDays ? "active" : "inactive"}
+  />
+))}
+\`\`\`
+- Array.from({ length: 7 }, ...): 길이 7인 배열을 만들어 점을 7개 렌더링
+- index: 각 점의 순서로, 0부터 6까지
+- index < streakDays: 점의 순서가 연속 기록 일수보다 앞이면 active 클래스
+- key={index}: React가 각 점을 구분하도록 하는 값입니다.
+
+  `,
+  },
 ];
